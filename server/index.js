@@ -1,5 +1,7 @@
 import express from "express";
+import path from "path";
 import process from "process";
+import { fileURLToPath } from "url";
 
 const app = express();
 app.use(express.json({ limit: "10mb" }));
@@ -144,6 +146,27 @@ app.post("/api/analyze-food", async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message || "服务器内部错误。" });
   }
+});
+
+// Serve the Vite production build (dist) so one service hosts both the
+// frontend and the /api routes (e.g. on Zeabur).
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, "..", "dist");
+
+app.use(express.static(distDir));
+
+// SPA fallback: any non-API GET/HEAD that did not match a static file
+// returns index.html. Unknown /api routes get a JSON 404 instead.
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    next();
+    return;
+  }
+  if (req.path === "/api" || req.path.startsWith("/api/")) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+  res.sendFile(path.join(distDir, "index.html"));
 });
 
 const port = process.env.PORT || 3000;
