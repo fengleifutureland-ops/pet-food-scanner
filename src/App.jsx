@@ -16,9 +16,8 @@ import {
   X,
   Dog,
   Cat,
-  Rabbit,
-  Bird,
-  Squirrel,
+  Package,
+  Utensils,
   Flame,
   Egg,
   Wheat,
@@ -51,30 +50,30 @@ import {
 
 // ---------- Design tokens ----------
 const C = {
-  bg: "#2E1E1C",
+  bg: "#FFF6EE",
   paper: "#FFFFFF",
-  cream: "#FBEEE3",
-  border: "#EBD2C4",
+  cream: "#FFF8F2",
+  border: "#F3D9C8",
   ink: "#3D2B25",
-  inkSoft: "#7A6055",
-  inkFaint: "#C7AEA2",
-  forest: "#B5652F",
-  forestDark: "#943F47",
-  forestGrad1: "#DD7E75",
-  amber: "#E89A3D",
-  amberSoft: "#FCE7C6",
-  coral: "#DE6259",
-  danger: "#BF4F47",
-  dangerSoft: "#F7D6D1",
-  caution: "#C17F28",
-  cautionSoft: "#F8E5C2",
-  safe: "#6F9459",
-  safeSoft: "#E3EDDB",
-  chipBlue: "#8C5D8B",
-  chipBlueSoft: "#EEDEED",
+  inkSoft: "#8A6A5C",
+  inkFaint: "#CDB3A6",
+  forest: "#E07A4A",
+  forestDark: "#E06A62",
+  forestGrad1: "#FF9A7A",
+  amber: "#FFB24A",
+  amberSoft: "#FFE7C2",
+  coral: "#FF8A78",
+  danger: "#E25B52",
+  dangerSoft: "#FFD8D3",
+  caution: "#D4922E",
+  cautionSoft: "#FBE6C2",
+  safe: "#6FA56A",
+  safeSoft: "#E7F3DC",
+  chipBlue: "#C47AA8",
+  chipBlueSoft: "#F8E4F0",
 };
-const FONT_DISPLAY = "'Fraunces', serif";
-const FONT_BODY = "'Inter', sans-serif";
+const FONT_DISPLAY = "'Fredoka', 'Noto Sans SC', sans-serif";
+const FONT_BODY = "'Noto Sans SC', sans-serif";
 
 // ---------- helpers ----------
 function isoDate(d) {
@@ -106,13 +105,9 @@ function uid() {
 const SPECIES_META = {
   dog: { label: "狗狗", Icon: Dog, supportsGoal: true },
   cat: { label: "猫咪", Icon: Cat, supportsGoal: true },
-  rabbit: { label: "兔子", Icon: Rabbit, supportsGoal: false },
-  bird: { label: "鸟类", Icon: Bird, supportsGoal: false },
-  small_pet: { label: "仓鼠/龙猫等", Icon: Squirrel, supportsGoal: false },
-  other: { label: "其他宠物", Icon: PawPrint, supportsGoal: false },
 };
 function speciesMeta(species) {
-  return SPECIES_META[species] || SPECIES_META.other;
+  return SPECIES_META[species] || SPECIES_META.dog;
 }
 
 const ACTIVITY_FACTORS = {
@@ -294,18 +289,57 @@ function makeThumbnail(dataUrl, size = 140) {
 }
 
 // ---------- style atoms ----------
+function CuteDog({ size = 92 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse cx="28" cy="40" rx="16" ry="26" fill="#E39B63" transform="rotate(-18 28 40)" />
+      <ellipse cx="92" cy="40" rx="16" ry="26" fill="#E39B63" transform="rotate(18 92 40)" />
+      <circle cx="60" cy="66" r="36" fill="#F6C48E" />
+      <ellipse cx="60" cy="80" rx="18" ry="13" fill="#FFE9C8" />
+      <ellipse cx="60" cy="75" rx="7" ry="5" fill="#3D2B25" />
+      <path d="M56 80 Q60 86 64 80" stroke="#3D2B25" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <circle cx="46" cy="62" r="5.2" fill="#3D2B25" />
+      <circle cx="74" cy="62" r="5.2" fill="#3D2B25" />
+      <circle cx="47.6" cy="60.6" r="1.7" fill="#fff" />
+      <circle cx="75.6" cy="60.6" r="1.7" fill="#fff" />
+      <ellipse cx="38" cy="74" rx="7" ry="4" fill="#F3A39A" opacity="0.75" />
+      <ellipse cx="82" cy="74" rx="7" ry="4" fill="#F3A39A" opacity="0.75" />
+    </svg>
+  );
+}
+function CuteCat({ size = 92 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M22 52 L32 18 L52 42 Z" fill="#F0B27A" />
+      <path d="M98 52 L88 18 L68 42 Z" fill="#F0B27A" />
+      <path d="M28 46 L34 26 L48 42 Z" fill="#FFD6C4" />
+      <path d="M92 46 L86 26 L72 42 Z" fill="#FFD6C4" />
+      <circle cx="60" cy="68" r="34" fill="#F7C89A" />
+      <ellipse cx="60" cy="80" rx="14" ry="10" fill="#FFE6CC" />
+      <ellipse cx="60" cy="76" rx="5" ry="4" fill="#3D2B25" />
+      <path d="M56 81 Q60 86 64 81" stroke="#3D2B25" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <ellipse cx="46" cy="64" rx="5.4" ry="6.2" fill="#3D2B25" />
+      <ellipse cx="74" cy="64" rx="5.4" ry="6.2" fill="#3D2B25" />
+      <circle cx="47.5" cy="62.2" r="1.6" fill="#fff" />
+      <circle cx="75.5" cy="62.2" r="1.6" fill="#fff" />
+      <path d="M18 72 H42 M18 78 H40 M78 72 H102 M80 78 H102" stroke="#C98968" strokeWidth="1.6" strokeLinecap="round" />
+      <ellipse cx="38" cy="76" rx="6" ry="3.5" fill="#F3A39A" opacity="0.8" />
+      <ellipse cx="82" cy="76" rx="6" ry="3.5" fill="#F3A39A" opacity="0.8" />
+    </svg>
+  );
+}
 function primaryBtnStyle(extra = {}) {
   return {
     background: `linear-gradient(135deg, ${C.forestGrad1}, ${C.forestDark})`,
-    color: "#FBF7EE",
+    color: "#FFF8F2",
     border: "none",
-    borderRadius: 12,
-    padding: "12px 20px",
-    fontSize: 14,
+    borderRadius: 16,
+    padding: "13px 20px",
+    fontSize: 15,
     fontWeight: 700,
     fontFamily: FONT_BODY,
     cursor: "pointer",
-    boxShadow: "0 6px 16px rgba(182,90,95,0.30)",
+    boxShadow: "0 10px 20px rgba(224,106,98,0.28)",
     ...extra,
   };
 }
@@ -342,8 +376,8 @@ function inputStyle() {
     width: "100%",
     boxSizing: "border-box",
     border: `1.5px solid ${C.border}`,
-    borderRadius: 10,
-    padding: "10px 12px",
+    borderRadius: 14,
+    padding: "12px 14px",
     fontSize: 14,
     fontFamily: FONT_BODY,
     color: C.ink,
@@ -355,8 +389,8 @@ function cardStyle(extra = {}) {
   return {
     background: C.paper,
     border: `1px solid ${C.border}`,
-    borderRadius: 16,
-    boxShadow: "0 6px 20px rgba(182,90,95,0.08)",
+    borderRadius: 22,
+    boxShadow: "0 10px 28px rgba(224, 122, 74, 0.08)",
     ...extra,
   };
 }
@@ -376,25 +410,33 @@ function PawBullet() {
     />
   );
 }
+function AppStyles() {
+  return (
+    <style>{`
+      @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes pha-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+      @keyframes pha-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+      @keyframes pha-pulse {
+        0%, 100% { transform: translateY(-16px) scale(1); }
+        50% { transform: translateY(-20px) scale(1.06); }
+      }
+      .pha-spin { animation: spin 1s linear infinite; }
+      .pha-float { animation: pha-float 3s ease-in-out infinite; display: inline-flex; }
+      .pha-fade { animation: pha-fade 0.5s ease both; }
+      .pha-pulse { animation: pha-pulse 2.2s ease-in-out infinite; }
+      .pha-scroll::-webkit-scrollbar { display: none; }
+    `}</style>
+  );
+}
 function EmptyState({ title, body, cta, onCta }) {
   return (
-    <div style={{ textAlign: "center", padding: "44px 20px", color: C.inkSoft }}>
-      <div
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: "50%",
-          background: C.safeSoft,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          margin: "0 auto 14px",
-        }}
-      >
-        <PawPrint size={26} color={C.forest} />
+    <div style={{ textAlign: "center", padding: "36px 18px 28px", color: C.inkSoft }}>
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
+        <div className="pha-float"><CuteCat size={78} /></div>
       </div>
-      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 19, color: C.ink, marginBottom: 6 }}>{title}</div>
-      <div style={{ fontSize: 13.5, lineHeight: 1.6, marginBottom: 18 }}>{body}</div>
+      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, color: C.ink, marginBottom: 8 }}>{title}</div>
+      <div style={{ fontSize: 13.5, lineHeight: 1.7, marginBottom: 18 }}>{body}</div>
       {cta && (
         <button onClick={onCta} style={primaryBtnStyle()}>
           {cta}
@@ -405,7 +447,7 @@ function EmptyState({ title, body, cta, onCta }) {
 }
 
 // ================= MAIN APP =================
-export default function PetHealthApp() {
+export default function MengChongApp() {
   const [tab, setTab] = useState("home");
   const [pets, setPets] = useState([]);
   const [activePetId, setActivePetId] = useState(null);
@@ -587,7 +629,8 @@ export default function PetHealthApp() {
       const next = [...pets, newPet];
       await persistPets(next);
       await switchActivePet(newPet.id);
-      showToast(`已添加 ${newPet.name}`);
+      showToast(`欢迎 ${newPet.name} 回家`);
+      setTab("home");
       return newPet.id;
     } else {
       const next = pets.map((p) => (p.id === petData.id ? { ...p, ...petData } : p));
@@ -741,7 +784,9 @@ export default function PetHealthApp() {
         isBowl ? "这是碗中的食物，请重点分析中心区域，校准每份估算并尽量估计每份克数。" : ""
       }如果是包装食品，请仔细阅读包装上的文字、品牌、图案来判断具体是什么产品，并据此估算营养信息，不要仅因为看不到食物本体就判定为无法识别。只返回一个 JSON 对象，不要包含任何 markdown 代码块标记或多余文字，严格匹配以下结构：\n{"food_name": "中文食物名称（尽量具体，如品牌+产品名）", "calories_per_100g": 数字, "protein_per_100g": 数字, "fat_per_100g": 数字, "carb_per_100g": 数字, "suggested_portion_g": 数字, "danger_level": "safe" 或 "caution" 或 "danger", "species_warning": "中文说明，如果对狗和猫都安全则为空字符串，否则说明对${speciesLabel}等宠物的风险", "tip": "一句简短的中文喂养建议"}\n只有在照片模糊、拍摄角度问题或完全看不清任何文字和图案、真正无法判断时，才将 food_name 设为 "无法识别"，danger_level 设为 "caution"。请特别留意巧克力、葡萄/葡萄干、洋葱、大蒜、木糖醇、牛油果、坚果（尤其夏威夷果）、酒精、咖啡因、生/熟骨头、高盐高脂人类食物、以及人类零食中常见的调味料和添加剂对宠物的潜在风险。`;
 
-      const apiBase = import.meta.env.VITE_API_BASE || "";
+      const apiBase =
+        import.meta.env.VITE_API_BASE ||
+        (import.meta.env.PROD ? "" : "https://meng-chong-shi-guang.vercel.app");
       const response = await fetch(`${apiBase}/api/analyze-food`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -775,7 +820,11 @@ export default function PetHealthApp() {
       setPortion(Number(normalized.suggested_portion_g) || 50);
     } catch (err) {
       console.error(err);
-      setScanError(err.message && err.message.startsWith("识别请求失败") ? err.message : "识别失败，可以重试，或直接手动添加食物信息。");
+      const msg = err?.message || "";
+      if (msg.startsWith("识别请求失败")) setScanError(msg);
+      else if (msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("fetch")) {
+        setScanError("连不上识别服务，请检查网络后重试。也可以先手动添加食物。");
+      } else setScanError("识别失败，可以重试，或直接手动添加食物信息。");
     } finally {
       setScanning(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -882,93 +931,90 @@ export default function PetHealthApp() {
   };
 
   if (!loaded) {
-    return <div style={{ padding: 40, textAlign: "center", color: C.inkSoft, fontFamily: FONT_BODY }}>加载中…</div>;
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: FONT_BODY, color: C.ink, background: C.cream }}>
+        <AppStyles />
+        <div className="pha-float"><CuteDog size={104} /></div>
+        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 26, marginTop: 6 }}>萌宠时光</div>
+        <div style={{ fontSize: 13, color: C.inkSoft, marginTop: 6 }}>正在把小窝收拾好…</div>
+      </div>
+    );
   }
+
+  const firstRun = pets.length === 0;
 
   return (
     <div
       style={{
         background: C.cream,
-        minHeight: 600,
+        minHeight: "100vh",
         fontFamily: FONT_BODY,
         color: C.ink,
-        maxWidth: 420,
+        maxWidth: 430,
         margin: "0 auto",
-        borderRadius: 20,
-        overflow: "hidden",
-        border: `1px solid ${C.border}`,
         position: "relative",
+        overflow: "hidden",
       }}
     >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap');
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .pha-spin { animation: spin 1s linear infinite; }
-        .pha-scroll::-webkit-scrollbar { display: none; }
-      `}</style>
+      <AppStyles />
 
-      {/* header */}
-      <div style={{ padding: "20px 20px 16px", background: `linear-gradient(160deg, ${C.forestGrad1}, ${C.forestDark})`, color: "#FBF7EE" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: pets.length ? 14 : 0 }}>
+      {!firstRun && (
+      <div style={{ padding: "22px 20px 18px", background: "linear-gradient(165deg, #FFE7D2 0%, #FFD0BE 52%, #FFC2B4 100%)", color: C.ink }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div
-              style={{
-                width: 40, height: 40, borderRadius: 12, background: "rgba(255,255,255,0.16)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-            >
-              {activePet ? React.createElement(speciesMeta(activePet.species).Icon, { size: 20 }) : <PawPrint size={20} />}
+            <div style={{ width: 52, height: 52, borderRadius: 18, background: "rgba(255,255,255,0.72)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+              {activePet?.species === "cat" ? <CuteCat size={46} /> : <CuteDog size={46} />}
             </div>
             <div>
-              <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, fontWeight: 600, lineHeight: 1.1 }}>
-                {activePet ? `${activePet.name} 的健康日记` : "萌宠时光"}
+              <div style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 600, lineHeight: 1.15 }}>
+                {activePet ? `${activePet.name} 的小食堂` : "萌宠时光"}
               </div>
-              <div style={{ fontSize: 11.5, opacity: 0.75, marginTop: 2 }}>AI 拍照识别热量与营养</div>
+              <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 3 }}>拍一拍，就知道这顿吃得安不安心</div>
             </div>
           </div>
           <div
             style={{
-              display: "flex", alignItems: "center", gap: 4, background: "rgba(255,255,255,0.14)",
-              borderRadius: 20, padding: "5px 10px 5px 8px", fontSize: 11.5, fontWeight: 700,
+              display: "flex", alignItems: "center", gap: 4, background: "rgba(255,255,255,0.7)",
+              borderRadius: 20, padding: "6px 10px 6px 8px", fontSize: 11.5, fontWeight: 700, color: C.forestDark,
             }}
           >
             <Sparkles size={13} /> AI
           </div>
         </div>
 
-        {pets.length > 0 && (
-          <div className="pha-scroll" style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
-            {pets.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => switchActivePet(p.id)}
-                style={{
-                  display: "flex", alignItems: "center", gap: 5, flexShrink: 0, cursor: "pointer",
-                  border: "none", borderRadius: 20, padding: "6px 12px 6px 8px",
-                  background: p.id === activePetId ? "#FBF7EE" : "rgba(255,255,255,0.14)",
-                  color: p.id === activePetId ? C.forestDark : "#FBF7EE",
-                }}
-              >
-                {React.createElement(speciesMeta(p.species).Icon, { size: 13 })}
-                <span style={{ fontSize: 12, fontWeight: 600 }}>{p.name}</span>
-              </button>
-            ))}
+        <div className="pha-scroll" style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
+          {pets.map((p) => (
             <button
-              onClick={() => setTab("manage")}
+              key={p.id}
+              onClick={() => switchActivePet(p.id)}
               style={{
-                display: "flex", alignItems: "center", gap: 4, flexShrink: 0, cursor: "pointer",
-                border: "1px dashed rgba(255,255,255,0.5)", borderRadius: 20, padding: "6px 12px",
-                background: "transparent", color: "#FBF7EE",
+                display: "flex", alignItems: "center", gap: 5, flexShrink: 0, cursor: "pointer",
+                border: "none", borderRadius: 20, padding: "6px 12px 6px 8px",
+                background: p.id === activePetId ? "#fff" : "rgba(255,255,255,0.38)",
+                color: C.ink,
+                boxShadow: p.id === activePetId ? "0 6px 14px rgba(224,122,74,0.16)" : "none",
               }}
             >
-              <Plus size={13} /> <span style={{ fontSize: 12 }}>宠物</span>
+              {p.species === "cat" ? <CuteCat size={22} /> : <CuteDog size={22} />}
+              <span style={{ fontSize: 12, fontWeight: 700 }}>{p.name}</span>
             </button>
-          </div>
-        )}
+          ))}
+          <button
+            onClick={() => setTab("manage")}
+            style={{
+              display: "flex", alignItems: "center", gap: 4, flexShrink: 0, cursor: "pointer",
+              border: `1px dashed ${C.forestDark}`, borderRadius: 20, padding: "6px 12px",
+              background: "transparent", color: C.forestDark,
+            }}
+          >
+            <Plus size={13} /> <span style={{ fontSize: 12 }}>加一只</span>
+          </button>
+        </div>
       </div>
+      )}
 
       {/* content */}
-      <div style={{ padding: "16px 18px 110px" }}>
+      <div style={{ padding: firstRun ? "18px 18px 32px" : "16px 18px 110px" }}>
         {tab === "home" && (
           <HomeTab
             pet={activePet}
@@ -986,8 +1032,6 @@ export default function PetHealthApp() {
             onEditGrams={editLogGrams}
             onGoScan={() => setTab("scan")}
             onGoManage={() => setTab("manage")}
-            isBowl={isBowl}
-            setIsBowl={setIsBowl}
             favoriteFoods={favoriteFoods}
             recentFoods={recentFoods}
             onToggleFavorite={toggleFavorite}
@@ -1003,6 +1047,8 @@ export default function PetHealthApp() {
             scanImage={scanImage}
             portion={portion}
             setPortion={setPortion}
+            isBowl={isBowl}
+            setIsBowl={setIsBowl}
             fileInputRef={fileInputRef}
             handleFile={handleFile}
             confirmScanLog={confirmScanLog}
@@ -1040,28 +1086,28 @@ export default function PetHealthApp() {
         )}
       </div>
 
-      {/* bottom nav */}
-      <div style={{ position: "sticky", bottom: 0, background: C.paper, borderTop: `1px solid ${C.border}`, display: "flex", alignItems: "center", padding: "8px 6px" }}>
+      {!firstRun && (
+      <div style={{ position: "sticky", bottom: 0, background: "rgba(255,248,242,0.94)", borderTop: `1px solid ${C.border}`, display: "flex", alignItems: "center", padding: "8px 6px 10px", backdropFilter: "blur(10px)" }}>
         <NavItem active={tab === "home"} onClick={() => setTab("home")} icon={Home} label="首页" />
         <NavItem active={tab === "report"} onClick={() => setTab("report")} icon={BarChart3} label="报告" />
         <div style={{ width: 74, flexShrink: 0, display: "flex", justifyContent: "center" }}>
           <button
             onClick={() => setTab("scan")}
-            disabled={!activePet}
+            className="pha-pulse"
             style={{
-              width: 54, height: 54, borderRadius: "50%", border: "none",
-              cursor: activePet ? "pointer" : "not-allowed",
+              width: 58, height: 58, borderRadius: "50%", border: "none",
+              cursor: "pointer",
               background: `linear-gradient(135deg, ${C.amber}, ${C.coral})`,
               display: "flex", alignItems: "center", justifyContent: "center", color: "#fff",
-              boxShadow: "0 8px 18px rgba(240,132,126,0.40)", transform: "translateY(-16px)",
-              opacity: activePet ? 1 : 0.5,
+              boxShadow: "0 10px 22px rgba(255,138,120,0.45)",
             }}
           >
-            <Camera size={22} />
+            <Camera size={23} />
           </button>
         </div>
         <NavItem active={tab === "manage"} onClick={() => setTab("manage")} icon={Users} label="宠物" />
       </div>
+      )}
 
       {toast && (
         <div
@@ -1106,7 +1152,7 @@ function MacroPill({ icon: Icon, value, unit, label, color, bg }) {
 }
 
 // ================= HOME =================
-function HomeTab({ pet, dailyGoal, dayTotal, dayProtein, dayFat, dayCarb, pct, dayLogs, selectedDate, dayOffset, setDayOffset, onRemove, onEditGrams, onGoScan, onGoManage, isBowl, setIsBowl, favoriteFoods, recentFoods, onToggleFavorite, onRemoveFavorite }) {
+function HomeTab({ pet, dailyGoal, dayTotal, dayProtein, dayFat, dayCarb, pct, dayLogs, selectedDate, dayOffset, setDayOffset, onRemove, onEditGrams, onGoScan, onGoManage, favoriteFoods, recentFoods, onToggleFavorite, onRemoveFavorite }) {
   const [editingId, setEditingId] = useState(null);
   const [editGrams, setEditGrams] = useState("");
   const [foodQuery, setFoodQuery] = useState("");
@@ -1117,7 +1163,7 @@ function HomeTab({ pet, dailyGoal, dayTotal, dayProtein, dayFat, dayCarb, pct, d
   if (!pet) {
     return (
       <div style={{ ...cardStyle(), padding: 6 }}>
-        <EmptyState title="还没有宠物档案" body="添加一只宠物的信息，我们会帮你算出每日建议摄入热量。" cta="添加宠物" onCta={onGoManage} />
+        <EmptyState title="先把毛孩子领回家" body="建一份小小档案，之后拍张照片就能记下这一餐，看看吃得安不安心。" cta="认识我家宝贝" onCta={onGoManage} />
       </div>
     );
   }
@@ -1178,14 +1224,8 @@ function HomeTab({ pet, dailyGoal, dayTotal, dayProtein, dayFat, dayCarb, pct, d
             </div>
             {isToday && (
               <button onClick={onGoScan} style={primaryBtnStyle({ width: "100%", display: "flex", justifyContent: "center", gap: 6, alignItems: "center", padding: "9px 12px" })}>
-                <Camera size={15} /> 拍照记一餐
+                <Camera size={15} /> 拍下这一餐
               </button>
-            )}
-            {isToday && (
-              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input id="bowlMode" type="checkbox" checked={isBowl} onChange={(e) => setIsBowl(e.target.checked)} />
-                <label htmlFor="bowlMode" style={{ fontSize: 12, color: C.inkSoft }}>碗中食物识别（更聚焦中心）</label>
-              </div>
             )}
           </div>
         </div>
@@ -1204,7 +1244,7 @@ function HomeTab({ pet, dailyGoal, dayTotal, dayProtein, dayFat, dayCarb, pct, d
 
       {dayLogs.length === 0 ? (
         <div style={{ fontSize: 13, color: C.inkSoft, padding: "6px 2px" }}>
-          {isToday ? "还没有记录，点右下角按钮扫一扫吧。" : "这一天没有记录。"}
+          {isToday ? "还没记下今天吃了什么。点中间相机，拍一顿就好。" : "这一天没有记录。"}
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
@@ -1410,7 +1450,7 @@ function dateNavBtnStyle(disabled) {
 // ================= SCAN =================
 function ScanTab(props) {
   const {
-    pet, scanning, scanError, scanResult, scanImage, portion, setPortion, fileInputRef, handleFile,
+    pet, scanning, scanError, scanResult, scanImage, portion, setPortion, isBowl, setIsBowl, fileInputRef, handleFile,
     confirmScanLog, resetScan, manualOpen, setManualOpen, manualName, setManualName, manualCal, setManualCal,
     manualGrams, setManualGrams, submitManual,
   } = props;
@@ -1513,28 +1553,89 @@ function ScanTab(props) {
 
   return (
     <div>
-      <div style={{ ...cardStyle(), padding: "22px 18px", textAlign: "center", marginBottom: 16 }}>
+      <div style={{ ...cardStyle(), padding: "22px 16px 20px", textAlign: "center", marginBottom: 16 }}>
         <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, marginBottom: 4 }}>拍照识别食物</div>
-        <div style={{ fontSize: 12.5, color: C.inkSoft, marginBottom: 20 }}>
-          拍一张食物照片，AI 帮你估算热量与营养素，并提示对{speciesMeta(pet?.species).label}是否安全。
+        <div style={{ fontSize: 12.5, color: C.inkSoft, marginBottom: 14, lineHeight: 1.65 }}>
+          拍下猫粮、狗粮、零食包装，或碗里已经盛好的食物。AI 会估算热量与营养，并提示对{speciesMeta(pet?.species).label}是否安全。
         </div>
-        <input id="pha-food-photo-input" ref={fileInputRef} type="file" accept="image/*" onChange={handleFile} style={{ display: "none" }} />
+        <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+          <button
+            type="button"
+            onClick={() => setIsBowl(false)}
+            style={{
+              flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 8px",
+              borderRadius: 12, cursor: "pointer",
+              border: `1.5px solid ${!isBowl ? C.forestDark : C.border}`,
+              background: !isBowl ? C.safeSoft : "#fff", color: C.ink, fontFamily: FONT_BODY,
+            }}
+          >
+            <Package size={18} color={!isBowl ? C.forestDark : C.inkSoft} />
+            <span style={{ fontSize: 12, fontWeight: 700 }}>包装 / 零食</span>
+            <span style={{ fontSize: 10.5, color: C.inkSoft }}>拍包装正面</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsBowl(true)}
+            style={{
+              flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "10px 8px",
+              borderRadius: 12, cursor: "pointer",
+              border: `1.5px solid ${isBowl ? C.forestDark : C.border}`,
+              background: isBowl ? C.safeSoft : "#fff", color: C.ink, fontFamily: FONT_BODY,
+            }}
+          >
+            <Utensils size={18} color={isBowl ? C.forestDark : C.inkSoft} />
+            <span style={{ fontSize: 12, fontWeight: 700 }}>碗中食物</span>
+            <span style={{ fontSize: 10.5, color: C.inkSoft }}>俯拍、放中间</span>
+          </button>
+        </div>
+        <div style={{ position: "relative", width: 96, height: 96, margin: "0 auto" }}>
+          <div
+            aria-hidden="true"
+            style={{
+              width: 96, height: 96, borderRadius: "50%",
+              background: `linear-gradient(135deg, ${C.amber}, ${C.coral})`,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              color: "#fff", boxShadow: "0 10px 24px rgba(240,132,126,0.35)",
+              pointerEvents: "none", opacity: scanning ? 0.85 : 1,
+            }}
+          >
+            {scanning ? <Loader2 size={30} className="pha-spin" /> : <Camera size={30} />}
+          </div>
+          <input
+            id="pha-food-photo-input"
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            disabled={scanning}
+            onChange={handleFile}
+            title="选择食物照片"
+            style={{
+              position: "absolute",
+              inset: 0,
+              opacity: 0,
+              width: "100%",
+              height: "100%",
+              cursor: scanning ? "default" : "pointer",
+              borderRadius: "50%",
+            }}
+          />
+        </div>
+        <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 14 }}>
+          {scanning ? "正在识别中…" : "点橙色按钮，从电脑里选一张食物照片"}
+        </div>
         <label
           htmlFor="pha-food-photo-input"
           style={{
-            width: 96, height: 96, borderRadius: "50%", border: "none", cursor: scanning ? "default" : "pointer",
-            background: `linear-gradient(135deg, ${C.amber}, ${C.coral})`, display: "flex", alignItems: "center", justifyContent: "center",
-            color: "#fff", margin: "0 auto", boxShadow: "0 10px 24px rgba(240,132,126,0.35)",
-            pointerEvents: scanning ? "none" : "auto", opacity: scanning ? 0.85 : 1,
+            ...secondaryBtnStyle({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12 }),
+            cursor: scanning ? "default" : "pointer",
           }}
         >
-          {scanning ? <Loader2 size={30} className="pha-spin" /> : <Camera size={30} />}
+          选择食物照片
         </label>
-        <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 14 }}>{scanning ? "正在识别中…" : "点击选择食物照片"}</div>
       </div>
 
       <div style={{ fontSize: 11, color: C.inkSoft, textAlign: "center", marginTop: -10, marginBottom: 16 }}>
-        如果点击没反应，可能是当前环境未开放相机权限，可先从相册选择已拍好的照片。
+        请选择 jpg / png 照片。识别大约需要十几秒，请稍候。
       </div>
 
       {scanError && <div style={{ color: C.danger, fontSize: 12.5, textAlign: "center", marginBottom: 14 }}>{scanError}</div>}
@@ -1573,7 +1674,7 @@ function ScanTab(props) {
       {showRef && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
           <div style={{ fontSize: 11, color: C.inkSoft, padding: "0 2px" }}>
-            以下主要针对犬猫整理，其他物种（兔子、鸟类等）请务必额外咨询兽医，敏感食物范围可能不同。
+            以下针对猫咪和狗狗整理。不确定能不能喂时，请先咨询兽医。
           </div>
           {TOXIC_FOODS.map((f) => (
             <div key={f.name} style={{ ...cardStyle(), padding: "9px 12px" }}>
@@ -1723,7 +1824,7 @@ function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn
     setView("form");
   };
   const startEdit = (p) => {
-    setForm({ name: p.name, species: p.species, breed: p.breed || "", activity: p.activity, weight: "" });
+    setForm({ name: p.name, species: SPECIES_META[p.species] ? p.species : "dog", breed: p.breed || "", activity: p.activity, weight: "" });
     setEditingPet(p);
     setView("form");
   };
@@ -1788,50 +1889,65 @@ function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn
   }
 
   if (view === "form") {
-    const previewGoal = calcDailyGoal(editingPet ? { ...editingPet, weight: getCurrentWeight(editingPet) } : { weighIns: [], weight: form.weight, activity: form.activity });
+    const previewGoal = calcDailyGoal(
+      editingPet
+        ? { ...editingPet, species: form.species, activity: form.activity }
+        : { species: form.species, weighIns: [], weight: form.weight, activity: form.activity }
+    );
+    const isWelcome = !editingPet && pets.length === 0;
     return (
-      <div>
-        <BackRow onBack={() => setView(pets.length ? "list" : "form")} showBack={pets.length > 0} title={editingPet ? "编辑宠物" : "添加宠物"} />
-        <div style={{ ...cardStyle(), padding: "18px 18px 20px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
-            {Object.entries(SPECIES_META).map(([key, { label, Icon }]) => (
+      <div className="pha-fade">
+        {isWelcome ? (
+          <div style={{ textAlign: "center", padding: "10px 4px 18px" }}>
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-end", gap: 2, marginBottom: 6 }}>
+              <div className="pha-float"><CuteDog size={96} /></div>
+              <div className="pha-float" style={{ animationDelay: "0.45s", marginBottom: -6 }}><CuteCat size={88} /></div>
+            </div>
+            <div style={{ fontFamily: FONT_DISPLAY, fontSize: 28, color: C.ink, lineHeight: 1.2, marginBottom: 8 }}>今天，也想好好喂它</div>
+            <div style={{ fontSize: 13.5, color: C.inkSoft, lineHeight: 1.7, padding: "0 10px" }}>
+              拍一张粮袋或饭碗，马上知道热量和对猫咪、狗狗安不安全。
+            </div>
+          </div>
+        ) : (
+          <BackRow onBack={() => setView(pets.length ? "list" : "form")} showBack={pets.length > 0} title={editingPet ? "编辑宠物" : "添加宠物"} />
+        )}
+        <div style={{ ...cardStyle(), padding: "18px 16px 20px" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.ink, marginBottom: 10 }}>{isWelcome ? "你家是小猫，还是小狗？" : "种类"}</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+            {Object.entries(SPECIES_META).map(([key, { label }]) => (
               <button
                 key={key}
                 onClick={() => setForm({ ...form, species: key })}
                 style={{
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 5, padding: "10px 4px",
-                  borderRadius: 12, cursor: "pointer", border: `1.5px solid ${form.species === key ? C.forestDark : C.border}`,
-                  background: form.species === key ? C.safeSoft : "#fff", color: C.ink,
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "8px 6px 12px",
+                  borderRadius: 18, cursor: "pointer", border: `2px solid ${form.species === key ? C.forestDark : "transparent"}`,
+                  background: form.species === key ? "#FFF3EA" : "#FFFBF7", color: C.ink,
+                  boxShadow: form.species === key ? "0 8px 18px rgba(224,106,98,0.16)" : "0 2px 8px rgba(61,43,37,0.04)",
                 }}
               >
-                <Icon size={18} color={form.species === key ? C.forestDark : C.inkSoft} />
-                <span style={{ fontSize: 11 }}>{label}</span>
+                {key === "cat" ? <CuteCat size={72} /> : <CuteDog size={72} />}
+                <span style={{ fontSize: 14, fontWeight: 700 }}>{label}</span>
               </button>
             ))}
           </div>
-          {!speciesMeta(form.species).supportsGoal && (
-            <div style={{ fontSize: 11.5, color: C.caution, background: C.cautionSoft, borderRadius: 8, padding: "7px 10px", marginBottom: 14 }}>
-              该物种的代谢差异较大，App 暂不提供精确的每日热量目标，仅作饮食记录，具体喂食量请以兽医或饲养手册建议为准。
-            </div>
-          )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 8 }}>
             <div>
-              <label style={{ fontSize: 12, color: C.inkSoft }}>名字</label>
-              <input value={form.name} onChange={set("name")} placeholder="例如：豆豆" style={{ ...inputStyle(), marginTop: 4 }} />
+              <label style={{ fontSize: 12, color: C.inkSoft }}>{isWelcome ? "它叫什么名字？" : "名字"}</label>
+              <input value={form.name} onChange={set("name")} placeholder="例如：豆豆、奶茶、年糕" style={{ ...inputStyle(), marginTop: 4 }} />
             </div>
             <div>
-              <label style={{ fontSize: 12, color: C.inkSoft }}>品种（可选）</label>
-              <input value={form.breed} onChange={set("breed")} placeholder="例如：英短" style={{ ...inputStyle(), marginTop: 4 }} />
+              <label style={{ fontSize: 12, color: C.inkSoft }}>{isWelcome ? "什么品种？（选填）" : "品种（可选）"}</label>
+              <input value={form.breed} onChange={set("breed")} placeholder={form.species === "cat" ? "例如：英短、布偶" : "例如：金毛、柯基"} style={{ ...inputStyle(), marginTop: 4 }} />
             </div>
             {!editingPet && (
               <div>
-                <label style={{ fontSize: 12, color: C.inkSoft }}>当前体重 (kg)</label>
-                <input type="number" value={form.weight} onChange={set("weight")} style={{ ...inputStyle(), marginTop: 4 }} />
+                <label style={{ fontSize: 12, color: C.inkSoft }}>{isWelcome ? "现在多重？（kg）" : "当前体重 (kg)"}</label>
+                <input type="number" value={form.weight} onChange={set("weight")} placeholder="例如：4.5" style={{ ...inputStyle(), marginTop: 4 }} />
               </div>
             )}
             <div>
-              <label style={{ fontSize: 12, color: C.inkSoft }}>活动量</label>
+              <label style={{ fontSize: 12, color: C.inkSoft }}>{isWelcome ? "平时活泼吗？" : "活动量"}</label>
               <select value={form.activity} onChange={set("activity")} style={{ ...inputStyle(), marginTop: 4 }}>
                 {Object.entries(ACTIVITY_FACTORS).map(([k, v]) => (
                   <option key={k} value={k}>{v.label}</option>
@@ -1851,7 +1967,7 @@ function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn
             </div>
           )}
 
-          <button onClick={save} style={primaryBtnStyle({ width: "100%" })}>{editingPet ? "保存修改" : "创建档案"}</button>
+          <button onClick={save} style={primaryBtnStyle({ width: "100%" })}>{editingPet ? "保存修改" : isWelcome ? "开始照顾它" : "创建档案"}</button>
         </div>
       </div>
     );
@@ -1860,8 +1976,8 @@ function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn
   // list view
   return (
     <div>
-      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 17, marginBottom: 4 }}>我的宠物</div>
-      <div style={{ fontSize: 12.5, color: C.inkSoft, marginBottom: 14 }}>可以添加多只宠物，点击切换为当前记录对象。</div>
+      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 20, marginBottom: 4 }}>我的毛孩子</div>
+      <div style={{ fontSize: 12.5, color: C.inkSoft, marginBottom: 14 }}>可以养好几只，点一下就能切到它的小食堂。</div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 9, marginBottom: 14 }}>
         {pets.map((p) => (

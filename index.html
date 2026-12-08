@@ -2,12 +2,28 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="application-name" content="萌宠时光" />
+    <meta name="apple-mobile-web-app-title" content="萌宠时光" />
     <title>萌宠时光 · 宠物饮食健康记录</title>
     <style>
-      html, body { margin: 0; padding: 0; background: #2E1E1C; min-height: 100vh; }
-      body { display: flex; justify-content: center; padding: 24px 12px; box-sizing: border-box; }
-      #root { width: 100%; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(255, 196, 150, 0.55), transparent 32%),
+          radial-gradient(circle at 88% 0%, rgba(255, 168, 176, 0.4), transparent 30%),
+          linear-gradient(180deg, #FFF6EE 0%, #F8E4D4 100%);
+      }
+      body { display: flex; justify-content: center; min-height: 100vh; box-sizing: border-box; }
+      #root {
+        width: 100%;
+        max-width: 430px;
+        min-height: 100vh;
+        background: #FFF8F2;
+        box-shadow: 0 18px 50px rgba(224, 122, 74, 0.16);
+      }
     </style>
   </head>
   <body>

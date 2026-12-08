@@ -23,6 +23,14 @@ function extractTextFromAnthropic(responseJson) {
   return blocks.map((block) => block?.text || "").join("");
 }
 
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: "8mb",
+    },
+  },
+};
+
 export default async function handler(req, res) {
   // CORS support for browser requests (GitHub Pages or other origins)
   res.setHeader("Access-Control-Allow-Origin", "*");
