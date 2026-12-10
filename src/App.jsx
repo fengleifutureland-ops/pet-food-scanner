@@ -462,6 +462,7 @@ export default function MengChongApp() {
   const [scanImage, setScanImage] = useState(null);
   const [portion, setPortion] = useState(0);
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const [isBowl, setIsBowl] = useState(false);
   const [favoriteFoods, setFavoriteFoods] = useState([]);
   const [recentFoods, setRecentFoods] = useState([]);
@@ -699,31 +700,86 @@ export default function MengChongApp() {
     await persistLogs(next);
   };
 
-  const normalizeImage = (file, maxDim = 1280) =>
+  const resetPhotoInputs = () => {
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
+  };
+
+  const loadHtmlImage = (src, timeoutMs = 15000) =>
     new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
       const img = new Image();
+      const timer = setTimeout(() => {
+        img.onload = img.onerror = null;
+        reject(new Error("照片加载超时，请再拍一张清晰一点的试试。"));
+      }, timeoutMs);
       img.onload = () => {
-        try {
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
-        } catch (e) {
-          reject(new Error("图片处理失败，请换一张照片试试。"));
-        } finally {
-          URL.revokeObjectURL(url);
-        }
+        clearTimeout(timer);
+        resolve(img);
       };
       img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error("这张照片的格式暂不支持识别（例如部分 iPhone 拍出的 HEIC 格式），请换成普通 JPG/PNG 照片，或截图后再上传。"));
+        clearTimeout(timer);
+        reject(new Error("照片无法打开"));
       };
-      img.src = url;
+      img.src = src;
     });
+
+  const canvasToJpeg = (source, maxDim, quality) => {
+    const srcW = source.width;
+    const srcH = source.height;
+    if (!srcW || !srcH) throw new Error("照片尺寸异常，请再拍一次。");
+    const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(srcW * scale));
+    canvas.height = Math.max(1, Math.round(srcH * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("图片处理失败，请换一张照片试试。");
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", quality);
+  };
+
+  const readFileAsDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("照片读取失败，请再拍一次。"));
+      reader.readAsDataURL(file);
+    });
+
+  const normalizeImage = async (file, maxDim = 1200) => {
+    if (!file || file.size < 32) {
+      throw new Error("没有读到照片，请对准食物再拍一次。");
+    }
+    const blob = file.slice(0, file.size, file.type || "image/jpeg");
+
+    try {
+      if (typeof createImageBitmap === "function") {
+        const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+        try {
+          return canvasToJpeg(bitmap, maxDim, 0.78);
+        } finally {
+          if (typeof bitmap.close === "function") bitmap.close();
+        }
+      }
+    } catch (e) {
+      /* WeChat / iPhone camera often needs FileReader instead */
+    }
+
+    try {
+      const dataUrl = await readFileAsDataUrl(blob);
+      const img = await loadHtmlImage(dataUrl);
+      return canvasToJpeg(img, maxDim, 0.78);
+    } catch (e) {
+      const url = URL.createObjectURL(blob);
+      try {
+        const img = await loadHtmlImage(url);
+        return canvasToJpeg(img, maxDim, 0.78);
+      } catch (err) {
+        throw new Error("这张现场照片打不开，请再拍一次，或先保存到相册后再选。");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+  };
 
   const preprocessBowl = (dataUrl, cropRatio = 0.75, outDim = 1280) =>
     new Promise((resolve, reject) => {
@@ -764,7 +820,7 @@ export default function MengChongApp() {
     } catch (imgErr) {
       setScanError(imgErr.message);
       setScanning(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      resetPhotoInputs();
       return;
     }
 
@@ -827,7 +883,7 @@ export default function MengChongApp() {
       } else setScanError("识别失败，可以重试，或直接手动添加食物信息。");
     } finally {
       setScanning(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      resetPhotoInputs();
     }
   };
 
@@ -1050,6 +1106,7 @@ export default function MengChongApp() {
             isBowl={isBowl}
             setIsBowl={setIsBowl}
             fileInputRef={fileInputRef}
+            cameraInputRef={cameraInputRef}
             handleFile={handleFile}
             confirmScanLog={confirmScanLog}
             resetScan={() => {
@@ -1450,7 +1507,7 @@ function dateNavBtnStyle(disabled) {
 // ================= SCAN =================
 function ScanTab(props) {
   const {
-    pet, scanning, scanError, scanResult, scanImage, portion, setPortion, isBowl, setIsBowl, fileInputRef, handleFile,
+    pet, scanning, scanError, scanResult, scanImage, portion, setPortion, isBowl, setIsBowl, fileInputRef, cameraInputRef, handleFile,
     confirmScanLog, resetScan, manualOpen, setManualOpen, manualName, setManualName, manualCal, setManualCal,
     manualGrams, setManualGrams, submitManual,
   } = props;
@@ -1602,13 +1659,13 @@ function ScanTab(props) {
             {scanning ? <Loader2 size={30} className="pha-spin" /> : <Camera size={30} />}
           </div>
           <input
-            id="pha-food-photo-input"
-            ref={fileInputRef}
+            id="pha-food-camera-input"
+            ref={cameraInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-            disabled={scanning}
+            accept="image/*"
+            capture="environment"
             onChange={handleFile}
-            title="选择食物照片"
+            title="拍照识别"
             style={{
               position: "absolute",
               inset: 0,
@@ -1621,21 +1678,30 @@ function ScanTab(props) {
           />
         </div>
         <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 14 }}>
-          {scanning ? "正在识别中…" : "点橙色按钮，从电脑里选一张食物照片"}
+          {scanning ? "正在识别中，请稍候…" : "点橙色按钮直接拍照"}
         </div>
         <label
-          htmlFor="pha-food-photo-input"
+          htmlFor="pha-food-album-input"
           style={{
-            ...secondaryBtnStyle({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12 }),
+            ...secondaryBtnStyle({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, width: "100%", boxSizing: "border-box" }),
             cursor: scanning ? "default" : "pointer",
           }}
         >
-          选择食物照片
+          从相册选择照片
         </label>
+        <input
+          id="pha-food-album-input"
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleFile}
+          title="从相册选择照片"
+          style={{ display: "none" }}
+        />
       </div>
 
       <div style={{ fontSize: 11, color: C.inkSoft, textAlign: "center", marginTop: -10, marginBottom: 16 }}>
-        请选择 jpg / png 照片。识别大约需要十几秒，请稍候。
+        现场拍照和相册上传都可以。识别大约需要十几秒。
       </div>
 
       {scanError && <div style={{ color: C.danger, fontSize: 12.5, textAlign: "center", marginBottom: 14 }}>{scanError}</div>}
