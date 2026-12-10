@@ -462,7 +462,6 @@ export default function MengChongApp() {
   const [scanImage, setScanImage] = useState(null);
   const [portion, setPortion] = useState(0);
   const fileInputRef = useRef(null);
-  const cameraInputRef = useRef(null);
   const [isBowl, setIsBowl] = useState(false);
   const [favoriteFoods, setFavoriteFoods] = useState([]);
   const [recentFoods, setRecentFoods] = useState([]);
@@ -702,7 +701,6 @@ export default function MengChongApp() {
 
   const resetPhotoInputs = () => {
     if (fileInputRef.current) fileInputRef.current.value = "";
-    if (cameraInputRef.current) cameraInputRef.current.value = "";
   };
 
   const loadHtmlImage = (src, timeoutMs = 15000) =>
@@ -745,17 +743,40 @@ export default function MengChongApp() {
       reader.readAsDataURL(file);
     });
 
-  const normalizeImage = async (file, maxDim = 1200) => {
+  const snapshotPhotoFile = async (file) => {
     if (!file || file.size < 32) {
       throw new Error("没有读到照片，请对准食物再拍一次。");
     }
-    const blob = file.slice(0, file.size, file.type || "image/jpeg");
+    const type = file.type && file.type !== "application/octet-stream" ? file.type : "image/jpeg";
+    try {
+      const buffer = await file.arrayBuffer();
+      if (!buffer || buffer.byteLength < 32) {
+        throw new Error("empty");
+      }
+      return new Blob([buffer], { type });
+    } catch (e) {
+      const sliced = file.slice(0, file.size, type);
+      if (!sliced || sliced.size < 32) {
+        throw new Error("没有读到照片，请对准食物再拍一次。");
+      }
+      return sliced;
+    }
+  };
+
+  const normalizeImage = async (file, maxDim = 1200) => {
+    const inWeChat = typeof navigator !== "undefined" && /MicroMessenger/i.test(navigator.userAgent);
+    const dim = inWeChat ? Math.min(maxDim, 960) : maxDim;
+    const quality = inWeChat ? 0.7 : 0.78;
+    const blob = file instanceof Blob ? file : await snapshotPhotoFile(file);
+    if (!blob || blob.size < 32) {
+      throw new Error("没有读到照片，请对准食物再拍一次。");
+    }
 
     try {
       if (typeof createImageBitmap === "function") {
         const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
         try {
-          return canvasToJpeg(bitmap, maxDim, 0.78);
+          return canvasToJpeg(bitmap, dim, quality);
         } finally {
           if (typeof bitmap.close === "function") bitmap.close();
         }
@@ -767,12 +788,12 @@ export default function MengChongApp() {
     try {
       const dataUrl = await readFileAsDataUrl(blob);
       const img = await loadHtmlImage(dataUrl);
-      return canvasToJpeg(img, maxDim, 0.78);
+      return canvasToJpeg(img, dim, quality);
     } catch (e) {
       const url = URL.createObjectURL(blob);
       try {
         const img = await loadHtmlImage(url);
-        return canvasToJpeg(img, maxDim, 0.78);
+        return canvasToJpeg(img, dim, quality);
       } catch (err) {
         throw new Error("这张现场照片打不开，请再拍一次，或先保存到相册后再选。");
       } finally {
@@ -810,13 +831,21 @@ export default function MengChongApp() {
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    let photoBlob;
+    try {
+      photoBlob = await snapshotPhotoFile(file);
+    } catch (imgErr) {
+      setScanError(imgErr.message || "没有读到照片，请对准食物再拍一次。");
+      resetPhotoInputs();
+      return;
+    }
     setScanError("");
     setScanResult(null);
     setScanning(true);
 
     let dataUrl;
     try {
-      dataUrl = await normalizeImage(file);
+      dataUrl = await normalizeImage(photoBlob);
     } catch (imgErr) {
       setScanError(imgErr.message);
       setScanning(false);
@@ -828,7 +857,7 @@ export default function MengChongApp() {
       // If user indicates this is a bowl photo, crop center to focus bowl
       if (isBowl) {
         try {
-          dataUrl = await preprocessBowl(dataUrl, 0.75, 1280);
+          dataUrl = await preprocessBowl(dataUrl, 0.75, 960);
         } catch (e) {
           console.warn("bowl preprocess failed", e);
         }
@@ -840,9 +869,7 @@ export default function MengChongApp() {
         isBowl ? "这是碗中的食物，请重点分析中心区域，校准每份估算并尽量估计每份克数。" : ""
       }如果是包装食品，请仔细阅读包装上的文字、品牌、图案来判断具体是什么产品，并据此估算营养信息，不要仅因为看不到食物本体就判定为无法识别。只返回一个 JSON 对象，不要包含任何 markdown 代码块标记或多余文字，严格匹配以下结构：\n{"food_name": "中文食物名称（尽量具体，如品牌+产品名）", "calories_per_100g": 数字, "protein_per_100g": 数字, "fat_per_100g": 数字, "carb_per_100g": 数字, "suggested_portion_g": 数字, "danger_level": "safe" 或 "caution" 或 "danger", "species_warning": "中文说明，如果对狗和猫都安全则为空字符串，否则说明对${speciesLabel}等宠物的风险", "tip": "一句简短的中文喂养建议"}\n只有在照片模糊、拍摄角度问题或完全看不清任何文字和图案、真正无法判断时，才将 food_name 设为 "无法识别"，danger_level 设为 "caution"。请特别留意巧克力、葡萄/葡萄干、洋葱、大蒜、木糖醇、牛油果、坚果（尤其夏威夷果）、酒精、咖啡因、生/熟骨头、高盐高脂人类食物、以及人类零食中常见的调味料和添加剂对宠物的潜在风险。`;
 
-      const apiBase =
-        import.meta.env.VITE_API_BASE ||
-        (import.meta.env.PROD ? "" : "https://meng-chong-shi-guang.vercel.app");
+      const apiBase = import.meta.env.VITE_API_BASE || "https://meng-chong-shi-guang.vercel.app";
       const response = await fetch(`${apiBase}/api/analyze-food`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1106,7 +1133,6 @@ export default function MengChongApp() {
             isBowl={isBowl}
             setIsBowl={setIsBowl}
             fileInputRef={fileInputRef}
-            cameraInputRef={cameraInputRef}
             handleFile={handleFile}
             confirmScanLog={confirmScanLog}
             resetScan={() => {
@@ -1507,11 +1533,12 @@ function dateNavBtnStyle(disabled) {
 // ================= SCAN =================
 function ScanTab(props) {
   const {
-    pet, scanning, scanError, scanResult, scanImage, portion, setPortion, isBowl, setIsBowl, fileInputRef, cameraInputRef, handleFile,
+    pet, scanning, scanError, scanResult, scanImage, portion, setPortion, isBowl, setIsBowl, fileInputRef, handleFile,
     confirmScanLog, resetScan, manualOpen, setManualOpen, manualName, setManualName, manualCal, setManualCal,
     manualGrams, setManualGrams, submitManual,
   } = props;
   const [showRef, setShowRef] = useState(false);
+  const inWeChat = typeof navigator !== "undefined" && /MicroMessenger/i.test(navigator.userAgent);
 
   if (!pet) {
     return (
@@ -1645,7 +1672,15 @@ function ScanTab(props) {
             <span style={{ fontSize: 10.5, color: C.inkSoft }}>俯拍、放中间</span>
           </button>
         </div>
-        <div style={{ position: "relative", width: 96, height: 96, margin: "0 auto" }}>
+        {inWeChat && (
+          <div style={{ fontSize: 12, color: C.forestDark, background: C.amberSoft, borderRadius: 12, padding: "8px 10px", marginBottom: 12, lineHeight: 1.55, textAlign: "left" }}>
+            微信里请点橙色按钮，在弹出菜单里选「拍摄」或「从相册选择」。如果拍不了，点右上角 ··· → 在浏览器打开。
+          </div>
+        )}
+        <label
+          htmlFor="pha-food-photo-input"
+          style={{ position: "relative", display: "block", width: 96, height: 96, margin: "0 auto", cursor: scanning ? "default" : "pointer" }}
+        >
           <div
             aria-hidden="true"
             style={{
@@ -1659,13 +1694,13 @@ function ScanTab(props) {
             {scanning ? <Loader2 size={30} className="pha-spin" /> : <Camera size={30} />}
           </div>
           <input
-            id="pha-food-camera-input"
-            ref={cameraInputRef}
+            id="pha-food-photo-input"
+            ref={fileInputRef}
             type="file"
             accept="image/*"
-            capture="environment"
+            disabled={scanning}
             onChange={handleFile}
-            title="拍照识别"
+            title="拍照或选择食物照片"
             style={{
               position: "absolute",
               inset: 0,
@@ -1676,32 +1711,14 @@ function ScanTab(props) {
               borderRadius: "50%",
             }}
           />
-        </div>
-        <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 14 }}>
-          {scanning ? "正在识别中，请稍候…" : "点橙色按钮直接拍照"}
-        </div>
-        <label
-          htmlFor="pha-food-album-input"
-          style={{
-            ...secondaryBtnStyle({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, width: "100%", boxSizing: "border-box" }),
-            cursor: scanning ? "default" : "pointer",
-          }}
-        >
-          从相册选择照片
         </label>
-        <input
-          id="pha-food-album-input"
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleFile}
-          title="从相册选择照片"
-          style={{ display: "none" }}
-        />
+        <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 14 }}>
+          {scanning ? "正在识别中，请稍候…" : "点橙色按钮，可拍摄或从相册选图"}
+        </div>
       </div>
 
       <div style={{ fontSize: 11, color: C.inkSoft, textAlign: "center", marginTop: -10, marginBottom: 16 }}>
-        现场拍照和相册上传都可以。识别大约需要十几秒。
+        识别大约需要十几秒。微信转发后请用弹出菜单里的「拍摄」。
       </div>
 
       {scanError && <div style={{ color: C.danger, fontSize: 12.5, textAlign: "center", marginBottom: 14 }}>{scanError}</div>}
