@@ -1905,7 +1905,7 @@ function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn
             </div>
             <div style={{ fontFamily: FONT_DISPLAY, fontSize: 28, color: C.ink, lineHeight: 1.2, marginBottom: 8 }}>今天，也想好好喂它</div>
             <div style={{ fontSize: 13.5, color: C.inkSoft, lineHeight: 1.7, padding: "0 10px" }}>
-              拍一张粮袋或饭碗，马上知道热量和对猫咪、狗狗安不安全。
+              拍一张宠物食品包装或者是食物的照片，马上知道热量和对猫咪、狗狗安不安全。
             </div>
           </div>
         ) : (
