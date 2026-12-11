@@ -123,6 +123,59 @@ function getCurrentWeight(pet) {
   const sorted = [...wIns].sort((a, b) => (a.date < b.date ? -1 : 1));
   return Number(sorted[sorted.length - 1].weight) || 0;
 }
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function formatReadableBackup(pets, logs, exportedAt = new Date()) {
+  const d = exportedAt instanceof Date ? exportedAt : new Date(exportedAt);
+  const time = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const lines = ["萌宠时光 · 我的数据备份", `导出时间：${time}`, ""];
+
+  if (!pets.length) {
+    lines.push("还没有宠物档案，也没有饮食记录。");
+    return lines.join("\n");
+  }
+
+  lines.push(`宠物档案：${pets.length} 只`);
+  pets.forEach((p, i) => {
+    const n = logs.filter((l) => l.petId === p.id).length;
+    const w = getCurrentWeight(p);
+    const bits = [`${i + 1}. ${p.name}（${speciesMeta(p.species).label}）`];
+    if (p.breed) bits.push(p.breed);
+    if (w) bits.push(`${w} kg`);
+    bits.push(`饮食 ${n} 条`);
+    lines.push(bits.join(" · "));
+  });
+
+  lines.push("", `饮食记录一共 ${logs.length} 条`);
+  const recent = [...logs].sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1)).slice(0, 12);
+  if (recent.length) {
+    lines.push("最近记录：");
+    recent.forEach((l) => {
+      const pet = pets.find((p) => p.id === l.petId);
+      const kcal = Math.round(Number(l.totalCalories) || 0);
+      const grams = Number(l.grams) || 0;
+      lines.push(`${l.date || ""}  ${pet?.name || ""}  ${l.foodName || "食物"}  ${grams}g  ${kcal}kcal`);
+    });
+  }
+
+  lines.push("", "这些数据只存在你当前使用的手机或浏览器里。");
+  return lines.join("\n");
+}
+
+function downloadTextFile(filename, text, mime = "text/plain;charset=utf-8") {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 800);
+}
+
 function goalSupported(pet) {
   return !!pet && speciesMeta(pet.species).supportsGoal;
 }
@@ -994,7 +1047,15 @@ export default function MengChongApp() {
     ? Math.round((weekLogs.filter((l) => l.dangerLevel === "safe" || !l.dangerLevel).length / weekLogs.length) * 100)
     : 100;
 
-  const exportData = () => JSON.stringify({ pets, logs, exportedAt: new Date().toISOString() }, null, 2);
+  const getBackup = () => {
+    const exportedAt = new Date();
+    return {
+      json: JSON.stringify({ pets, logs, exportedAt: exportedAt.toISOString() }, null, 2),
+      text: formatReadableBackup(pets, logs, exportedAt),
+      petCount: pets.length,
+      logCount: logs.length,
+    };
+  };
   const resetAllData = async () => {
     await persistPets([]);
     await persistLogs([]);
@@ -1163,7 +1224,7 @@ export default function MengChongApp() {
             onDelete={deletePet}
             onAddWeighIn={addWeighIn}
             onDeleteWeighIn={deleteWeighIn}
-            exportData={exportData}
+            getBackup={getBackup}
             resetAllData={resetAllData}
           />
         )}
@@ -1888,13 +1949,14 @@ function StatCard({ label, value, unit, warn }) {
 }
 
 // ================= MANAGE (multi-pet + weight + data) =================
-function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn, onDeleteWeighIn, exportData, resetAllData }) {
+function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn, onDeleteWeighIn, getBackup, resetAllData }) {
   const [view, setView] = useState(pets.length ? "list" : "form");
   const [editingPet, setEditingPet] = useState(null);
   const [weightView, setWeightView] = useState(null);
   const [newWeight, setNewWeight] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [savedHint, setSavedHint] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
 
@@ -1926,8 +1988,27 @@ function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
+      return true;
     } catch (e) {
-      /* clipboard unavailable; text is still visible to select manually */
+      return false;
+    }
+  };
+
+  const handleExportCopy = async () => {
+    const backup = getBackup();
+    const ok = await doCopy(backup.text);
+    if (!ok) setSavedHint("复制失败时，可以长按下面的文字自己选中复制。");
+  };
+
+  const handleExportSave = () => {
+    const backup = getBackup();
+    const stamp = new Date();
+    const name = `萌宠时光备份-${stamp.getFullYear()}${pad2(stamp.getMonth() + 1)}${pad2(stamp.getDate())}.txt`;
+    try {
+      downloadTextFile(name, backup.text);
+      setSavedHint("已尝试保存备份文件。微信里如果没有弹出下载，请改用「复制备份」。");
+    } catch (e) {
+      setSavedHint("这台设备不能直接存文件，请改用「复制备份」。");
     }
   };
 
@@ -2123,30 +2204,77 @@ function ManageTab({ pets, activePetId, onSelect, onSave, onDelete, onAddWeighIn
 
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
         <Settings2 size={15} color={C.inkSoft} />
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 15 }}>数据管理</div>
+        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 15 }}>备份与清空</div>
       </div>
-      <div style={{ ...cardStyle(), padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-        <button onClick={() => setExportOpen(!exportOpen)} style={secondaryBtnStyle({ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 })}>
-          <Download size={14} /> 导出我的数据
+      <div style={{ ...cardStyle(), padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ fontSize: 12.5, color: C.inkSoft, lineHeight: 1.65 }}>
+          宠物档案和饮食记录只保存在你现在用的这台手机里，没有账号云同步。换手机前可以先备份；清空会把这里的记录全部删掉，删了就不能自动恢复。
+        </div>
+        <button
+          onClick={() => {
+            setExportOpen(!exportOpen);
+            setSavedHint("");
+          }}
+          style={secondaryBtnStyle({ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 })}
+        >
+          <Download size={14} /> 备份我的记录
         </button>
         {exportOpen && (
           <div>
-            <textarea
-              readOnly
-              value={exportData()}
-              style={{ width: "100%", height: 110, boxSizing: "border-box", fontSize: 10.5, fontFamily: "monospace", border: `1.5px solid ${C.border}`, borderRadius: 8, padding: 8, color: C.inkSoft }}
-            />
-            <button
-              onClick={() => doCopy(exportData())}
-              style={secondaryBtnStyle({ width: "100%", marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 12.5 })}
+            <div style={{ fontSize: 12.5, color: C.ink, fontWeight: 700, marginBottom: 6 }}>
+              当前可备份：{getBackup().petCount} 只宠物，{getBackup().logCount} 条饮食记录
+            </div>
+            <div
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                fontSize: 12.5,
+                fontFamily: FONT_BODY,
+                lineHeight: 1.65,
+                border: `1.5px solid ${C.border}`,
+                borderRadius: 10,
+                padding: "10px 12px",
+                color: C.ink,
+                background: C.cream,
+                whiteSpace: "pre-wrap",
+                maxHeight: 180,
+                overflow: "auto",
+              }}
             >
-              {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "已复制" : "复制到剪贴板"}
-            </button>
+              {getBackup().text}
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <button
+                onClick={handleExportCopy}
+                style={secondaryBtnStyle({ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 12.5 })}
+              >
+                {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "已复制" : "复制备份"}
+              </button>
+              <button
+                onClick={handleExportSave}
+                style={secondaryBtnStyle({ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 12.5 })}
+              >
+                <Download size={13} /> 保存为文件
+              </button>
+            </div>
+            {savedHint ? (
+              <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 8, lineHeight: 1.55 }}>{savedHint}</div>
+            ) : null}
           </div>
         )}
+        <div style={{ fontSize: 12, color: C.inkSoft, lineHeight: 1.55 }}>
+          清空全部数据：会删除所有宠物档案、体重和饮食记录。只影响这台设备，不会影响别人。
+        </div>
         {confirmReset ? (
-          <button onClick={() => { resetAllData(); setConfirmReset(false); }} style={dangerBtnStyle({ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 })}>
-            确认清空全部宠物与记录？
+          <button
+            onClick={() => {
+              resetAllData();
+              setConfirmReset(false);
+              setExportOpen(false);
+            }}
+            style={dangerBtnStyle({ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 })}
+          >
+            确认删除全部宠物和记录？
           </button>
         ) : (
           <button onClick={() => setConfirmReset(true)} style={{ ...dangerBtnStyle({ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }), border: "none" }}>
